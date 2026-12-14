@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ciclos de Sueño">
+  <meta name="theme-color" content="#2575fc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23192967'/%3E%3Cpath d='M38 16a16 16 0 1 0 10 28.5A14 14 0 0 1 38 16z' fill='%239dd2ff'/%3E%3Ccircle cx='46' cy='22' r='3' fill='%23dcf1ff'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23192967'/%3E%3Cpath d='M38 16a16 16 0 1 0 10 28.5A14 14 0 0 1 38 16z' fill='%239dd2ff'/%3E%3Ccircle cx='46' cy='22' r='3' fill='%23dcf1ff'/%3E%3C/svg%3E">
+  <title>Ciclos de Sueño — Calculadora Circadiana</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-dim: #eef0f5;
+      --on-surface: #111318;
+      --on-surface-variant: #5b616e;
+      --outline: #8d94a5;
+      --stroke: #e2e5ed;
+      --primary: #2575fc;
+      --primary-soft: #dcf1ff;
+      --good: #1f8849;
+      --good-soft: #daf9d4;
+      --warn: #a66f0c;
+      --warn-soft: #fff2d6;
+      --shadow: 0 2px 10px rgba(17, 19, 24, 0.05);
+      --r-m: 14px;
+      --r-l: 18px;
+      --r-full: 999px;
+      --ff: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    html[data-theme="dark"] {
+      --bg: #0e1015;
+      --surface: #171a21;
+      --surface-dim: #212530;
+      --on-surface: #eceff5;
+      --on-surface-variant: #9ca3b4;
+      --outline: #6c7385;
+      --stroke: #282d3a;
+      --primary: #82b8ff;
+      --primary-soft: #192967;
+      --good: #4ade80;
+      --good-soft: #0f2f21;
+      --warn: #fbbf24;
+      --warn-soft: #33250c;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 16px 28px;
+      background: var(--bg);
+      color: var(--on-surface);
+      font-family: var(--ff);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #192967;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-ghost {
+      border: 1px solid var(--stroke);
+      background: var(--surface);
+      color: var(--on-surface);
+      border-radius: var(--r-full);
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background: var(--surface-dim);
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-dim);
+      padding: 4px;
+      border-radius: var(--r-full);
+      gap: 4px;
+      margin-bottom: 12px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      padding: 7px 14px;
+      border-radius: var(--r-full);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .seg-btn.is-active {
+      background: var(--surface);
+      color: var(--on-surface);
+      box-shadow: var(--shadow);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      border: 1px solid var(--stroke);
+      background: var(--surface);
+      color: var(--on-surface);
+      border-radius: var(--r-full);
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .chip.is-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 540px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-strip > :first-child { grid-column: 1 / -1; }
+    }
+    .kpi-card {
+      background: var(--surface);
+      border-radius: var(--r-m);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-lbl {
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .kpi-val {
+      font-size: clamp(20px, 3vw, 24px);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+    .stage-card {
+      background: var(--surface);
+      border-radius: var(--r-l);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stage-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--r-full);
+      background: var(--primary-soft);
+      color: var(--on-surface);
+    }
+    .badge.is-good { background: var(--good-soft); }
+    .badge.is-warn { background: var(--warn-soft); }
+    .svg-wrap { width: 100%; overflow: hidden; }
+    .svg-wrap svg { display: block; width: 100%; height: auto; }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      margin-top: 8px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .advice-line {
+      font-size: 13px;
+      color: var(--on-surface-variant);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--stroke);
+    }
+    .control-deck {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px 24px;
+      background: var(--surface);
+      border-radius: var(--r-l);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slider-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="range"].range-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--primary) 0%, var(--primary) var(--progress, 50%), var(--surface-dim) var(--progress, 50%), var(--surface-dim) 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+    input[type="range"].range-input::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+    .slider-val {
+      min-width: 64px;
+      text-align: center;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--surface-dim);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      color: var(--on-surface);
+      border-radius: var(--r-l);
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .modal-card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .modal-card p, .modal-card li {
+      font-size: 13px;
+      color: var(--on-surface-variant);
+      margin: 0 0 8px;
+    }
+    .modal-card ul {
+      padding-left: 18px;
+      margin: 8px 0 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M15.5 4.5a7.5 7.5 0 1 0 4.5 13.5A6.5 6.5 0 0 1 15.5 4.5z" fill="#9dd2ff"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Ciclos de Sueño</h1>
+          <p class="brand-sub">Calculadora circadiana sin conexión</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" id="btn-theme">Tema</button>
+        <button type="button" class="btn-ghost" id="btn-install">Instalar</button>
+      </div>
+    </header>
+
+    <div class="segmented" role="group" aria-label="Modo de descanso">
+      <button type="button" class="seg-btn is-active" data-mode="night">Nocturno</button>
+      <button type="button" class="seg-btn" data-mode="nap">Siestas</button>
+      <button type="button" class="seg-btn" data-mode="shift">Turno noche</button>
+    </div>
+
+    <div class="preset-row" id="preset-row" role="group" aria-label="Horarios sugeridos"></div>
+
+    <section class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-lbl">Calidad de sueño</div>
+        <div class="kpi-val" id="out-quality">Óptima</div>
+        <div class="kpi-sub" id="out-quality-sub">Descanso pleno recomendado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Ciclos circadianos</div>
+        <div class="kpi-val" id="out-cycles">5.0 ciclos</div>
+        <div class="kpi-sub" id="out-cycles-sub">5 completos · 0 min extra</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Sueño efectivo</div>
+        <div class="kpi-val" id="out-duration">7 h 30 min</div>
+        <div class="kpi-sub" id="out-inbed">7 h 45 min en cama</div>
+      </div>
+    </section>
+
+    <section class="stage-card">
+      <div class="stage-top">
+        <span class="stage-title" id="stage-title">Arquitectura de ciclos (90 min cada uno)</span>
+        <span class="badge is-good" id="out-phase-badge">Fin de ciclo · Despertar ligero</span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="cycle-svg" viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama visual de ciclos de sueño"></svg>
+      </div>
+      <div class="legend-row" id="legend-row"></div>
+      <div class="advice-line" id="out-advice"></div>
+    </section>
+
+    <section class="control-deck">
+      <div class="slider-row">
+        <label class="slider-label" for="in-bed" id="lbl-bed">Hora de acostarse</label>
+        <div class="slider-wrap">
+          <input id="in-bed" class="range-input" type="range" min="0" max="1435" step="15" value="1380">
+          <div id="val-bed" class="slider-val">23:00</div>
+        </div>
+      </div>
+      <div class="slider-row">
+        <label class="slider-label" for="in-wake" id="lbl-wake">Hora de levantarse</label>
+        <div class="slider-wrap">
+          <input id="in-wake" class="range-input" type="range" min="0" max="1435" step="15" value="405">
+          <div id="val-wake" class="slider-val">06:45</div>
+        </div>
+      </div>
+      <div class="slider-row">
+        <label class="slider-label" for="in-lat">Tiempo en dormirse</label>
+        <div class="slider-wrap">
+          <input id="in-lat" class="range-input" type="range" min="0" max="45" step="5" value="15">
+          <div id="val-lat" class="slider-val">15 min</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title">Usar como aplicación en tu dispositivo</h2>
+      <p>Este archivo funciona sin internet y guarda tu último horario en el navegador. Para fijarlo como ventana de aplicación independiente:</p>
+      <ul>
+        <li><strong>Windows (Edge o Chrome):</strong> abre este archivo en el navegador, pulsa el menú <strong>⋮</strong> → <em>Guardar y compartir</em> (o <em>Aplicaciones</em>) → <strong>Crear acceso directo</strong> y marca <strong>Abrir como ventana</strong>.</li>
+        <li><strong>Android o iPhone:</strong> si lo subes a cualquier servicio gratuito como Netlify Drop o GitHub Pages, podrás usar <em>Instalar aplicación</em> o <em>Añadir a pantalla de inicio</em>.</li>
+      </ul>
+      <button type="button" class="btn-ghost" id="btn-close-modal">Entendido</button>
+    </div>
+  </div>
+
+  <script>
+    function getCssVar(name, fallback) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+    }
+
+    function syncSlider(slider) {
+      const min = parseFloat(slider.min || '0');
+      const max = parseFloat(slider.max || '100');
+      const val = parseFloat(slider.value || '0');
+      const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+      slider.style.setProperty('--progress', `${pct}%`);
+    }
+
+    function fmtTime(totalMin) {
+      const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+      const hh = String(Math.floor(m / 60)).padStart(2, '0');
+      const mm = String(m % 60).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function fmtDuration(totalMin) {
+      const h = Math.floor(totalMin / 60);
+      const m = Math.round(totalMin % 60);
+      if (h === 0) return `${m} min`;
+      if (m === 0) return `${h} h`;
+      return `${h} h ${m} min`;
+    }
+
+    const MODES = {
+      night: {
+        step: 15,
+        defaultBed: 1380,
+        defaultWake: 405,
+        defaultLat: 15,
+        bedLabel: 'Hora de acostarse',
+        wakeLabel: 'Hora de levantarse',
+        presets: [
+          { label: 'Óptimo (5 ciclos)', bed: 1380, wake: 405, lat: 15 },
+          { label: 'Mínimo (4 ciclos)', bed: 30, wake: 405, lat: 15 },
+          { label: 'Madrugador (22:00)', bed: 1320, wake: 345, lat: 15 },
+          { label: 'Recuperación (6 ciclos)', bed: 1410, wake: 525, lat: 15 }
+        ]
+      },
+      nap: {
+        step: 5,
+        defaultBed: 840,
+        defaultWake: 870,
+        defaultLat: 10,
+        bedLabel: 'Inicio de siesta',
+        wakeLabel: 'Alarma de siesta',
+        presets: [
+          { label: 'Power nap (20 min)', bed: 840, wake: 870, lat: 10 },
+          { label: 'Ciclo completo (90 min)', bed: 840, wake: 940, lat: 10 },
+          { label: 'Zona pesada (45 min)', bed: 840, wake: 895, lat: 10 },
+          { label: 'Pre-turno (2 h)', bed: 1080, wake: 1210, lat: 10 }
+        ]
+      },
+      shift: {
+        step: 15,
+        defaultBed: 510,
+        defaultWake: 975,
+        defaultLat: 15,
+        bedLabel: 'Acostarse (post-turno)',
+        wakeLabel: 'Levantarse (día)',
+        presets: [
+          { label: 'Post-turno (5 ciclos)', bed: 510, wake: 975, lat: 15 },
+          { label: 'Corto (4 ciclos)', bed: 510, wake: 885, lat: 15 },
+          { label: 'Sueño ancla (3 ciclos)', bed: 510, wake: 795, lat: 15 },
+          { label: 'Largo (6 ciclos)', bed: 480, wake: 1035, lat: 15 }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'ciclos_sueno_state_v1';
+    let currentMode = 'night';
+
+    const bedEl = document.getElementById('in-bed');
+    const wakeEl = document.getElementById('in-wake');
+    const latEl = document.getElementById('in-lat');
+    const modeBtns = Array.from(document.querySelectorAll('.seg-btn'));
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mode: currentMode,
+          bed: parseInt(bedEl.value, 10),
+          wake: parseInt(wakeEl.value, 10),
+          lat: parseInt(latEl.value, 10),
+          theme: document.documentElement.getAttribute('data-theme') || 'light'
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btn-theme').textContent = theme === 'dark' ? 'Modo claro' : 'Modo oscuro';
+    }
+
+    function renderPresets() {
+      const row = document.getElementById('preset-row');
+      row.replaceChildren();
+      MODES[currentMode].presets.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.textContent = p.label;
+        btn.dataset.bed = p.bed;
+        btn.dataset.wake = p.wake;
+        btn.dataset.lat = p.lat;
+        btn.addEventListener('click', () => {
+          bedEl.value = p.bed;
+          wakeEl.value = p.wake;
+          latEl.value = p.lat;
+          update();
+        });
+        row.appendChild(btn);
+      });
+    }
+
+    function syncChips(bed, wake, lat) {
+      const chips = Array.from(document.querySelectorAll('#preset-row .chip'));
+      chips.forEach(chip => {
+        const match = parseInt(chip.dataset.bed, 10) === bed &&
+                      parseInt(chip.dataset.wake, 10) === wake &&
+                      parseInt(chip.dataset.lat, 10) === lat;
+        chip.classList.toggle('is-active', match);
+      });
+    }
+
+    function renderLegend(isNapCurve) {
+      const row = document.getElementById('legend-row');
+      row.replaceChildren();
+      const items = isNapCurve
+        ? [
+            { bg: 'var(--good)', label: 'Ventana óptima (20 min o 90 min)' },
+            { bg: 'var(--warn)', label: 'Zona de inercia (30–65 min)' },
+            { bg: 'var(--surface-dim)', border: '1px solid var(--outline)', label: 'Conciliación' }
+          ]
+        : [
+            { bg: 'var(--surface-dim)', border: '1px solid var(--outline)', label: 'Conciliación' },
+            { bg: 'var(--primary)', label: 'Ciclo completo' },
+            { bg: 'var(--warn)', label: 'Ciclo interrumpido' },
+            { bg: 'var(--good)', label: 'Despertar ideal' }
+          ];
+      items.forEach(it => {
+        const span = document.createElement('span');
+        const dot = document.createElement('span');
+        dot.className = 'legend-dot';
+        dot.style.background = it.bg;
+        if (it.border) dot.style.border = it.border;
+        span.appendChild(dot);
+        span.appendChild(document.createTextNode(it.label));
+        row.appendChild(span);
+      });
+    }
+
+    function evaluateNap(sleepMin) {
+      const bed = parseInt(bedEl.value, 10);
+      const lat = parseInt(latEl.value, 10);
+      if (sleepMin < 10) {
+        return {
+          quality: 'Muy breve',
+          qualitySub: 'Menos de 10 min efectivos',
+          cyclesText: '0.1 ciclos',
+          cyclesSub: 'Micro-descanso inicial',
+          badgeText: 'Sin consolidar',
+          badgeClass: 'badge',
+          advice: `Para notar un impulso real de alerta, apunta a 20 min efectivos (alarma a las ${fmtTime(bed + lat + 20)}).`
+        };
+      }
+      if (sleepMin <= 25) {
+        return {
+          quality: 'Power nap ideal',
+          qualitySub: 'Fase N1/N2 · Alerta rápida',
+          cyclesText: `${(sleepMin / 90).toFixed(1)} ciclos`,
+          cyclesSub: 'Sin entrar en sueño profundo',
+          badgeText: 'Sin inercia del sueño',
+          badgeClass: 'badge is-good',
+          advice: 'Ventana perfecta de power nap: mejora la atención y la energía sin dejarte aturdido al despertar.'
+        };
+      }
+      if (sleepMin < 75) {
+        return {
+          quality: 'Inercia alta',
+          qualitySub: 'Corte en sueño profundo (N3)',
+          cyclesText: `${(sleepMin / 90).toFixed(1)} ciclos`,
+          cyclesSub: 'Despertar pesado probable',
+          badgeText: 'Zona de aturdimiento',
+          badgeClass: 'badge is-warn',
+          advice: `Despertar entre 30 y 70 min corta el sueño profundo. Acorta a 20 min (${fmtTime(bed + lat + 20)}) o extiende a 90 min (${fmtTime(bed + lat + 90)}).`
+        };
+      }
+      if (sleepMin <= 105) {
+        return {
+          quality: 'Siesta completa',
+          qualitySub: '1 ciclo entero (N3 + REM)',
+          cyclesText: '1.0 ciclo',
+          cyclesSub: '1 completo · Memoria y cuerpo',
+          badgeText: 'Fin de ciclo · Despertar ligero',
+          badgeClass: 'badge is-good',
+          advice: 'Completas un ciclo entero de 90 min: recupera tanto el desgaste físico (N3) como la memoria y creatividad (REM).'
+        };
+      }
+      const rem = sleepMin % 90;
+      const inMid = rem >= 25 && rem <= 65;
+      return {
+        quality: 'Siesta extendida',
+        qualitySub: `${Math.floor(sleepMin / 90)} ciclo + ${rem} min`,
+        cyclesText: `${(sleepMin / 90).toFixed(1)} ciclos`,
+        cyclesSub: inMid ? 'Corte en 2.º ciclo' : 'Cerca de fin de ciclo',
+        badgeText: inMid ? 'Posible inercia' : 'Buen cierre',
+        badgeClass: inMid ? 'badge is-warn' : 'badge is-good',
+        advice: 'Útil antes o después de un turno nocturno; si es una siesta diaria común, procura que no supere 90 min para no restar presión de sueño nocturno.'
+      };
+    }
+
+    function evaluateNightOrShift(sleepMin, isShift) {
+      const exact = sleepMin / 90;
+      const complete = Math.floor(sleepMin / 90);
+      const rem = sleepMin % 90;
+      const nearBoundary = rem <= 15 || rem >= 75;
+      const midCycle = rem > 20 && rem < 70;
+
+      let quality = '';
+      let qualitySub = '';
+      let badgeText = '';
+      let badgeClass = 'badge';
+
+      if (sleepMin < 90) {
+        quality = 'Muy baja';
+        qualitySub = 'Menos de 1 ciclo completo';
+      } else if (complete <= 2) {
+        quality = 'Insuficiente';
+        qualitySub = isShift ? 'Déficit alto post-turno' : 'Déficit fuerte de sueño';
+      } else if (complete === 3) {
+        quality = isShift ? 'Sueño ancla' : 'Baja';
+        qualitySub = isShift ? 'Requiere siesta de apoyo' : 'Mínimo de emergencia';
+      } else if (complete === 4) {
+        quality = nearBoundary ? 'Aceptable' : 'Regular';
+        qualitySub = isShift ? 'Sólido para descanso diurno' : (nearBoundary ? 'Buena para noches cortas' : 'Despertar en fase profunda');
+      } else if (complete === 5) {
+        quality = nearBoundary ? 'Óptima' : 'Buena';
+        qualitySub = isShift ? 'Recuperación diurna plena' : (nearBoundary ? 'Descanso pleno recomendado' : 'Buena duración, corte medio');
+      } else if (complete === 6) {
+        quality = nearBoundary ? 'Excelente' : 'Muy buena';
+        qualitySub = nearBoundary ? 'Máxima recuperación física' : 'Alta duración, corte medio';
+      } else {
+        quality = 'Excesiva';
+        qualitySub = 'Posible pesadez diurna';
+      }
+
+      if (sleepMin < 60) {
+        badgeText = 'Ventana muy corta';
+      } else if (nearBoundary) {
+        badgeText = 'Fin de ciclo · Despertar ligero';
+        badgeClass = 'badge is-good';
+      } else if (midCycle) {
+        badgeText = 'Mitad de ciclo · Posible aturdimiento';
+        badgeClass = 'badge is-warn';
+      } else {
+        badgeText = 'Transición de ciclo';
+      }
+
+      const bedMin = parseInt(bedEl.value, 10);
+      const wakeMin = parseInt(wakeEl.value, 10);
+      const latMin = parseInt(latEl.value, 10);
+      let advice = '';
+
+      if (sleepMin < 90) {
+        advice = `Ventana muy breve: para completar 4 ciclos (6 h), programa la alarma a las ${fmtTime(bedMin + latMin + 360)}.`;
+      } else if (isShift) {
+        const idealWake = fmtTime(bedMin + latMin + Math.min(6, Math.max(4, Math.round(exact))) * 90);
+        if (complete === 3) {
+          advice = 'Sueño ancla de 4 h 30 min: bloquea la luz solar con antifaz o cortinas opacas y suma una siesta de 90 min antes del siguiente turno.';
+        } else if (nearBoundary && complete >= 4) {
+          advice = `Buen bloque diurno (${complete} ciclos exactos). Usa gafas oscuras al salir del turno y mantén la habitación fresca y a oscuras.`;
+        } else {
+          advice = `Dormir de día fragmenta el sueño por la señal de vigilia circadiana; ajusta tu alarma a las ${idealWake} para despertar al cierre del ciclo.`;
+        }
+      } else {
+        const targetCycles = Math.min(6, Math.max(4, Math.round(exact)));
+        const idealWake = fmtTime(bedMin + latMin + targetCycles * 90);
+        const altWake = fmtTime(bedMin + latMin + (complete + 1) * 90);
+        if (nearBoundary && complete >= 5 && complete <= 6) {
+          advice = `Horario alineado: te levantas justo al cierre del ciclo ${Math.round(exact)}, minimizando el aturdimiento matutino.`;
+        } else if (complete < 5) {
+          advice = `Para alcanzar 5 ciclos completos (7 h 30 min efectivos), prueba despertarte a las ${fmtTime(bedMin + latMin + 450)} o acostarte a las ${fmtTime(wakeMin - latMin - 450)}.`;
+        } else {
+          advice = `Para evitar cortar un ciclo a la mitad, ajusta la alarma a las ${idealWake} (${targetCycles} ciclos) o a las ${altWake} (${complete + 1} ciclos).`;
+        }
+      }
+
+      return {
+        quality,
+        qualitySub,
+        cyclesText: `${exact.toFixed(1)} ciclos`,
+        cyclesSub: `${complete} completos · ${rem} min extra`,
+        badgeText,
+        badgeClass,
+        advice
+      };
+    }
+
+    function buildNapSvg(bedMin, wakeMin, latMin, inBedMin, sleepMin) {
+      const svg = document.getElementById('cycle-svg');
+      const ns = 'http://www.w3.org/2000/svg';
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const padL = 22;
+      const padR = 22;
+      const trackW = 640 - padL - padR;
+      const barY = 58;
+      const barH = 58;
+      const maxAxisMin = Math.max(110, Math.min(180, Math.ceil((sleepMin + 15) / 30) * 30));
+      const scale = trackW / maxAxisMin;
+
+      const cOn = getCssVar('--on-surface', '#111318');
+      const cVar = getCssVar('--on-surface-variant', '#5b616e');
+      const cOut = getCssVar('--outline', '#8d94a5');
+      const cGrid = getCssVar('--stroke', '#e2e5ed');
+      const cDim = getCssVar('--surface-dim', '#eef0f5');
+      const cPrim = getCssVar('--primary', '#2575fc');
+      const cGood = getCssVar('--good', '#1f8849');
+      const cWarn = getCssVar('--warn', '#a66f0c');
+
+      function el(tag, attrs, text) {
+        const node = document.createElementNS(ns, tag);
+        for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, String(v));
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      const z1W = Math.min(25, maxAxisMin) * scale;
+      const z2Start = 25 * scale;
+      const z2W = Math.max(0, Math.min(70, maxAxisMin) - 25) * scale;
+      const z3Start = 70 * scale;
+      const z3W = Math.max(0, Math.min(105, maxAxisMin) - 70) * scale;
+
+      svg.appendChild(el('rect', { x: padL, y: barY, width: trackW, height: barH, rx: 12, fill: cDim, stroke: 'none' }));
+      svg.appendChild(el('rect', { x: padL, y: barY, width: z1W, height: barH, rx: 8, fill: cGood, 'fill-opacity': '0.20', stroke: 'none' }));
+      svg.appendChild(el('rect', { x: padL + z2Start, y: barY, width: z2W, height: barH, rx: 4, fill: cWarn, 'fill-opacity': '0.20', stroke: 'none' }));
+      svg.appendChild(el('rect', { x: padL + z3Start, y: barY, width: z3W, height: barH, rx: 8, fill: cGood, 'fill-opacity': '0.20', stroke: 'none' }));
+
+      svg.appendChild(el('text', { x: padL + z1W / 2, y: barY - 10, 'text-anchor': 'middle', fill: cGood, 'font-size': '12' }, '20 min'));
+      svg.appendChild(el('text', { x: padL + z2Start + z2W / 2, y: barY - 10, 'text-anchor': 'middle', fill: cWarn, 'font-size': '12' }, 'Sueño profundo'));
+      svg.appendChild(el('text', { x: padL + z3Start + z3W / 2, y: barY - 10, 'text-anchor': 'middle', fill: cGood, 'font-size': '12' }, '90 min'));
+
+      const pts = [];
+      for (let s = 0; s <= 36; s++) {
+        const m = (s / 36) * maxAxisMin;
+        const px = padL + m * scale;
+        const depth = Math.sin(Math.min(m, 95) / 90 * Math.PI);
+        const py = barY + 12 + Math.max(0, depth) * (barH - 22);
+        pts.push(`${s === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`);
+      }
+      svg.appendChild(el('path', { d: pts.join(' '), fill: 'none', stroke: cPrim, 'stroke-width': '2.2', 'stroke-linecap': 'round' }));
+
+      [0, 20, 45, 90].forEach(t => {
+        if (t <= maxAxisMin) {
+          const tx = padL + t * scale;
+          svg.appendChild(el('line', { x1: tx, y1: barY + barH + 2, x2: tx, y2: barY + barH + 9, stroke: cGrid, 'stroke-width': '1' }));
+          svg.appendChild(el('text', { x: tx, y: barY + barH + 23, 'text-anchor': 'middle', fill: cVar, 'font-size': '12' }, `${t}m`));
+        }
+      });
+
+      const wx = padL + Math.min(maxAxisMin, sleepMin) * scale;
+      const goodNap = (sleepMin >= 10 && sleepMin <= 25) || (sleepMin >= 75 && sleepMin <= 105);
+      const markerCol = sleepMin < 10 ? cOut : (goodNap ? cGood : cWarn);
+
+      svg.appendChild(el('line', { x1: wx, y1: 26, x2: wx, y2: barY + barH + 10, stroke: markerCol, 'stroke-width': '2', 'stroke-dasharray': '4 3' }));
+      svg.appendChild(el('circle', { cx: wx, cy: barY + barH / 2, r: 5.5, fill: markerCol, stroke: 'none' }));
+      const anchor = wx < 110 ? 'start' : (wx > 510 ? 'end' : 'middle');
+      svg.appendChild(el('text', { x: wx, y: 18, 'text-anchor': anchor, fill: cOn, 'font-size': '12' }, `Tu siesta: ${sleepMin} min (${fmtTime(wakeMin)})`));
+      svg.appendChild(el('text', { x: padL, y: 174, 'text-anchor': 'start', fill: cVar, 'font-size': '12' }, `Inicio ${fmtTime(bedMin)} + ${latMin} min conciliación · Dormir 20 min o 90 min evita la inercia.`));
+    }
+
+    function buildCycleSvg(bedMin, wakeMin, latMin, inBedMin, sleepMin) {
+      const svg = document.getElementById('cycle-svg');
+      const ns = 'http://www.w3.org/2000/svg';
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const padL = 18;
+      const padR = 18;
+      const trackW = 640 - padL - padR;
+      const barY = 58;
+      const barH = 56;
+      const totalDisplayMin = Math.max(inBedMin, 90);
+      const scale = trackW / totalDisplayMin;
+
+      const cOn = getCssVar('--on-surface', '#111318');
+      const cVar = getCssVar('--on-surface-variant', '#5b616e');
+      const cOut = getCssVar('--outline', '#8d94a5');
+      const cGrid = getCssVar('--stroke', '#e2e5ed');
+      const cDim = getCssVar('--surface-dim', '#eef0f5');
+      const cPrim = getCssVar('--primary', '#2575fc');
+      const cGood = getCssVar('--good', '#1f8849');
+      const cWarn = getCssVar('--warn', '#a66f0c');
+
+      function el(tag, attrs, text) {
+        const node = document.createElementNS(ns, tag);
+        for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, String(v));
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      svg.appendChild(el('rect', { x: padL, y: barY, width: trackW, height: barH, rx: 12, fill: cDim, stroke: 'none' }));
+
+      if (latMin > 0 && inBedMin > 0) {
+        const latW = Math.min(trackW, latMin * scale);
+        svg.appendChild(el('rect', {
+          x: padL, y: barY, width: Math.max(latW, 4), height: barH, rx: 10,
+          fill: cDim, stroke: cOut, 'stroke-width': '1', 'stroke-dasharray': '3 3'
+        }));
+        if (latW >= 34) {
+          svg.appendChild(el('text', {
+            x: padL + latW / 2, y: barY + barH / 2,
+            'text-anchor': 'middle', 'dominant-baseline': 'central',
+            fill: cVar, 'font-size': '12'
+          }, `${latMin}m`));
+        }
+      }
+
+      const sleepStartX = padL + Math.min(latMin, inBedMin) * scale;
+      const numBlocks = Math.ceil(sleepMin / 90);
+      const onsetMin = bedMin + latMin;
+
+      for (let i = 0; i < numBlocks; i++) {
+        const blockStartMin = i * 90;
+        const blockDur = Math.min(90, sleepMin - blockStartMin);
+        const isComplete = blockDur >= 85;
+        const x = sleepStartX + blockStartMin * scale;
+        const w = Math.max(blockDur * scale - 3, 4);
+        const fillCol = isComplete ? cPrim : cWarn;
+
+        svg.appendChild(el('rect', {
+          x: x, y: barY, width: w, height: barH, rx: 10,
+          fill: fillCol, 'fill-opacity': isComplete ? '0.20' : '0.22',
+          stroke: fillCol, 'stroke-width': '1.5'
+        }));
+
+        if (w >= 26) {
+          const pts = [];
+          for (let s = 0; s <= 16; s++) {
+            const frac = s / 16;
+            const px = x + 4 + (w - 8) * frac;
+            const depth = Math.sin(((frac * blockDur) / 90) * Math.PI);
+            const py = barY + 14 + depth * (barH - 26);
+            pts.push(`${s === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`);
+          }
+          svg.appendChild(el('path', { d: pts.join(' '), fill: 'none', stroke: fillCol, 'stroke-width': '2', 'stroke-linecap': 'round' }));
+        }
+
+        if (w >= 44) {
+          svg.appendChild(el('text', { x: x + w / 2, y: barY - 12, 'text-anchor': 'middle', fill: cOn, 'font-size': '12' }, `C${i + 1}`));
+        }
+
+        const endX = x + w;
+        const endClock = fmtTime(onsetMin + (i + 1) * 90);
+        if (isComplete && w >= 52) {
+          svg.appendChild(el('line', { x1: endX + 1.5, y1: barY + barH + 2, x2: endX + 1.5, y2: barY + barH + 10, stroke: cGrid, 'stroke-width': '1' }));
+          svg.appendChild(el('text', { x: endX + 1.5, y: barY + barH + 24, 'text-anchor': 'middle', fill: cVar, 'font-size': '12' }, endClock));
+        }
+      }
+
+      svg.appendChild(el('text', { x: padL, y: 22, 'text-anchor': 'start', fill: cVar, 'font-size': '12' }, `Acostarse ${fmtTime(bedMin)}`));
+
+      const wakeX = padL + inBedMin * scale;
+      const rem = sleepMin % 90;
+      const wakeGood = sleepMin >= 90 && (rem <= 15 || rem >= 75);
+      const wakeColor = sleepMin < 90 ? cOut : (wakeGood ? cGood : cWarn);
+
+      if (inBedMin > 0) {
+        svg.appendChild(el('line', { x1: wakeX, y1: 30, x2: wakeX, y2: barY + barH + 14, stroke: wakeColor, 'stroke-width': '2', 'stroke-dasharray': '4 3' }));
+        svg.appendChild(el('circle', { cx: wakeX, cy: barY + barH / 2, r: 5, fill: wakeColor, stroke: 'none' }));
+        const anchor = wakeX > 520 ? 'end' : 'middle';
+        svg.appendChild(el('text', { x: wakeX, y: 22, 'text-anchor': anchor, fill: cOn, 'font-size': '12' }, `Despertar ${fmtTime(wakeMin)}`));
+      }
+
+      svg.appendChild(el('text', { x: padL, y: 174, 'text-anchor': 'start', fill: cVar, 'font-size': '12' },
+        currentMode === 'shift'
+          ? 'Sueño diurno post-turno: la luz y la temperatura tienden a acortar la fase REM final.'
+          : 'La curva baja en sueño profundo y sube hacia sueño ligero / REM al final de cada ciclo.'
+      ));
+    }
+
+    function switchMode(mode, keepValues) {
+      currentMode = mode;
+      modeBtns.forEach(b => b.classList.toggle('is-active', b.dataset.mode === mode));
+      const cfg = MODES[mode];
+      bedEl.step = String(cfg.step);
+      wakeEl.step = String(cfg.step);
+      if (!keepValues) {
+        bedEl.value = String(cfg.defaultBed);
+        wakeEl.value = String(cfg.defaultWake);
+        latEl.value = String(cfg.defaultLat);
+      }
+      document.getElementById('lbl-bed').textContent = cfg.bedLabel;
+      document.getElementById('lbl-wake').textContent = cfg.wakeLabel;
+      renderPresets();
+      update();
+    }
+
+    function update() {
+      syncSlider(bedEl);
+      syncSlider(wakeEl);
+      syncSlider(latEl);
+
+      const bedMin = parseInt(bedEl.value, 10);
+      const wakeMin = parseInt(wakeEl.value, 10);
+      const latMin = parseInt(latEl.value, 10);
+
+      syncChips(bedMin, wakeMin, latMin);
+      document.getElementById('val-bed').textContent = fmtTime(bedMin);
+      document.getElementById('val-wake').textContent = fmtTime(wakeMin);
+      document.getElementById('val-lat').textContent = `${latMin} min`;
+
+      const inBedMin = (wakeMin - bedMin + 1440) % 1440;
+      const sleepMin = Math.max(0, inBedMin - latMin);
+      const isNapCurve = currentMode === 'nap' && sleepMin <= 150;
+
+      document.getElementById('stage-title').textContent = isNapCurve
+        ? 'Curva de siesta: 20 min vs 90 min (inercia del sueño)'
+        : (currentMode === 'shift' ? 'Recuperación diurna por ciclos (90 min)' : 'Arquitectura de ciclos (90 min cada uno)');
+
+      const res = currentMode === 'nap'
+        ? evaluateNap(sleepMin)
+        : evaluateNightOrShift(sleepMin, currentMode === 'shift');
+
+      document.getElementById('out-quality').textContent = res.quality;
+      document.getElementById('out-quality-sub').textContent = res.qualitySub;
+      document.getElementById('out-cycles').textContent = res.cyclesText;
+      document.getElementById('out-cycles-sub').textContent = res.cyclesSub;
+      document.getElementById('out-duration').textContent = fmtDuration(sleepMin);
+      document.getElementById('out-inbed').textContent = `${fmtDuration(inBedMin)} en cama`;
+
+      const badge = document.getElementById('out-phase-badge');
+      badge.textContent = res.badgeText;
+      badge.className = res.badgeClass;
+      document.getElementById('out-advice').textContent = res.advice;
+
+      renderLegend(isNapCurve);
+      if (isNapCurve) {
+        buildNapSvg(bedMin, wakeMin, latMin, inBedMin, sleepMin);
+      } else {
+        buildCycleSvg(bedMin, wakeMin, latMin, inBedMin, sleepMin);
+      }
+      saveState();
+    }
+
+    modeBtns.forEach(btn => btn.addEventListener('click', () => switchMode(btn.dataset.mode, false)));
+    bedEl.addEventListener('input', update);
+    wakeEl.addEventListener('input', update);
+    latEl.addEventListener('input', update);
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      update();
+    });
+
+    const modal = document.getElementById('install-modal');
+    document.getElementById('btn-install').addEventListener('click', () => modal.classList.add('is-open'));
+    document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.remove('is-open'));
+    modal.addEventListener('click', e => {
+      if (e.target === modal) modal.classList.remove('is-open');
+    });
+
+    const saved = loadState();
+    const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme((saved && saved.theme) ? saved.theme : (sysDark ? 'dark' : 'light'));
+
+    if (saved && saved.mode && MODES[saved.mode]) {
+      bedEl.value = String(saved.bed);
+      wakeEl.value = String(saved.wake);
+      latEl.value = String(saved.lat);
+      switchMode(saved.mode, true);
+    } else {
+      switchMode('night', false);
+    }
+  </script>
+</body>
+</html>
